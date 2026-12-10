@@ -1,6 +1,6 @@
 #!/bin/sh
 #
-# Launches lapce (flatpak version) text editor.
+# Launches Lapce editor (flatpak ver.)
 #
 # Copyright 2026 Kinderfeld
 #
@@ -27,11 +27,16 @@
 # POSSIBILITY OF SUCH DAMAGE.
 #
 
-if flatpak run dev.lapce.lapce
+if ! morpheus --has flatpak
 then
-    exit 0
-else
-    printf "can't launch lapce; is it installed (flatpak)?\n" >&2
+    printf "%s\n" "is flatpak installed?" >&2
     exit 1
+fi
+
+if [ "$1" = "--install" ]
+then
+    flatpak install dev.lapce.lapce
+else
+    flatpak run dev.lapce.lapce "$1"
 fi
 

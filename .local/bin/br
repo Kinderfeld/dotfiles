@@ -1,7 +1,7 @@
 #!/bin/sh
 #
-# Adjusts brightness level via `brightnessctl` utility.
-#
+# Adjusts screen brightness with `brightnessctl` utility.
+# 
 # Copyright 2026 Kinderfeld
 #
 # Redistribution and use in source and binary forms, with or without
@@ -31,17 +31,17 @@ with_brightnessctl()
 {
     if ! morpheus --has brightnessctl
     then
-        printf "is brightnessctl installed?\n"
+        printf "%s\n" "is brightnessctl installed?" >&2
         exit 1
     fi
 
-    default="100"
+    _default_="100"
 
     if [ -n "$1" ]
     then
         brightnessctl set "$1"
     else
-        brightnessctl set "${default}"
+        brightnessctl set "${_default_}"
     fi
 }
 

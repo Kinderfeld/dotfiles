@@ -59,7 +59,7 @@ with_feh()
 {
     if ! morpheus --has feh
     then
-        printf "is feh installed?\n"
+        printf "is feh installed?\n" >&2
         exit 1
     fi
 

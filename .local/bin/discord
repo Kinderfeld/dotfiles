@@ -1,5 +1,7 @@
 #!/bin/sh
 #
+# Launches Discord (flatpak ver.)
+#
 # Copyright 2026 Kinderfeld
 #
 # Redistribution and use in source and binary forms, with or without
@@ -25,20 +27,16 @@
 # POSSIBILITY OF SUCH DAMAGE.
 #
 
-py()
-{
-    filename="$1"
+if ! morpheus --has flatpak
+then
+    printf "%s\n" "is flatpak installed?" >&2
+    exit 1
+fi
 
-    if [ -x "${filename}.py" ]
-    then
-        "${EDITOR}" "${filename}.py"
-    else
-        touch "${filename}.py"
-        chmod +x "${filename}.py"
-        echo "#!/usr/bin/env python3" > "${filename}.py"
-        "${EDITOR}" "${filename}.py"
-    fi
-}
-
-py "$1"
+if [ "$1" = "--install" ]
+then
+    flatpak install com.discordapp.Discord
+else
+    flatpak run com.discordapp.Discord &
+fi
 

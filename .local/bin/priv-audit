@@ -25,24 +25,38 @@
 # POSSIBILITY OF SUCH DAMAGE.
 #
 
-printf "=== SUID/SGID FILE AUDIT ===\n\n"
+deb()
+{
+    find / -xdev -type f \( -perm -4000 -o -perm -2000 \) -print0 2>/dev/null |
+    while IFS= read -r -d "" file
+    do
+        perms="$(ls -ld "${file}" 2>/dev/null | awk '{print $1}')"
+        owner="$(stat -c '%U:%G' "${file}" 2>/dev/null)"
+        package="$(dpkg-query -S "${file}" 2>/dev/null)"
 
-doas find / -xdev -type f \( -perm -4000 -o -perm -2000 \) -print0 2>/dev/null |
-while IFS= read -r -d "" file
-do
-    perms="$(ls -ld "${file}" 2>/dev/null | awk '{print $1}')"
-    owner="$(stat -c '%U:%G' "${file}" 2>/dev/null)"
-    package="$(dpkg-query -S "${file}" 2>/dev/null)"
+        printf "%-65s %-12s %-20s" "${file}" "${perms}" "${owner}"
 
-    printf '%-65s %-12s %-20s' "${file}" "${perms}" "${owner}"
+        if [ -n "${package}" ]
+        then
+            printf "    %s\n" "${package}"
+        else
+            printf "    %s\n" "[NOT OWNED BY A PACKAGE]"
+        fi
+    done
+}
 
-    if [ -n "${package}" ]
+main()
+{
+    if ! morpheus --check-privileges
     then
-        printf "    %s\n" "${package}"
-    else
-        printf "    [NOT OWNED BY A PACKAGE]\n"
+        printf "%s\n" "are you root?" >&2
+        exit 1
     fi
-done
 
-printf "\n\n === END OF AUDIT ===\n"
+    printf "%s\n\n" "=== SUID/SGID FILE AUDIT ==="
+    deb
+    printf "\n%s\n" "=== END OF AUDIT ==="
+}
+
+main
 

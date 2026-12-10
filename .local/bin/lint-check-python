@@ -25,6 +25,18 @@
 # POSSIBILITY OF SUCH DAMAGE.
 #
 
-cd /home/lucifer/Downloads/tor-browser || return
-/home/lucifer/Downloads/tor-browser/start-tor-browser.desktop "$1"
+if ! morpheus --has mypy
+then
+    printf "%s\n" "is mypy installed?" >&2
+    exit 1
+fi
+
+target_src_code="$1"
+
+mypy \
+    --extra-checks \
+    --strict \
+    --show-column-numbers \
+    --pretty \
+    "${target_src_code}"
 

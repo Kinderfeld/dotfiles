@@ -25,23 +25,5 @@
 # POSSIBILITY OF SUCH DAMAGE.
 #
 
-stt()
-{
-    str="$1"
-
-    while [ -n "${str}" ]
-    do
-        ch="${str%"${str#?}"}"
-        printf "%s" "${ch}"
-        str="${str#?}"
-        sleep 0.1
-    done
-
-    printf "\n"
-}
-
-for arg
-do
-    stt "${arg}"
-done
+su -c happ
 

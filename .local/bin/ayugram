@@ -1,5 +1,7 @@
 #!/bin/sh
 #
+# Launches AyuGram (flatpak ver.)
+#
 # Copyright 2026 Kinderfeld
 #
 # Redistribution and use in source and binary forms, with or without
@@ -25,4 +27,21 @@
 # POSSIBILITY OF SUCH DAMAGE.
 #
 
-flatpak run io.gitlab.librewolf-community &
+if ! morpheus --has flatpak
+then
+    printf "%s\n" "is flatpak installed?" >&2
+    exit 1
+fi
+
+if [ "$1" = "--install" ]
+then
+    printf "%s\n" \
+        "go to https://github.com/0FL01/AyuGramDesktop-flatpak/releases"
+    if has xdg-open
+    then
+        xdg-open https://github.com/0FL01/AyuGramDesktop-flatpak/releases
+    fi
+else
+    flatpak run com.ayugram.desktop
+fi
+

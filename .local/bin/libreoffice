@@ -1,6 +1,6 @@
 #!/bin/sh
 #
-# Launces libreoffice (flatpak version) office suite.
+# Launches LibreOffice (flatpak ver.)
 #
 # Copyright 2026 Kinderfeld
 #
@@ -27,11 +27,16 @@
 # POSSIBILITY OF SUCH DAMAGE.
 #
 
-if flatpak run org.libreoffice.LibreOffice
+if ! morpheus --has flatpak
 then
-    exit 0
-else
-    printf "can't launch libreoffice. is it installed (flatpak)?\n" >&2
+    printf "%s\n" "is flatpak installed?" >&2
     exit 1
+fi
+
+if [ "$1" = "--install" ]
+then
+    flatpak install org.libreoffice.LibreOffice
+else
+    flatpak run org.libreoffice.LibreOffice &
 fi
 

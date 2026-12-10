@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/bin/bash
 #
 # Copyright 2026 Kinderfeld
 #
@@ -25,20 +25,34 @@
 # POSSIBILITY OF SUCH DAMAGE.
 #
 
-shell()
-{
-    filename="$1"
+printf "%s " "Enter alarm time (e.g. 30s, 5m, 2h):"
+read -r input
 
-    if [ -x "${filename}.sh" ]
-    then
-        "${EDITOR}" "${filename}.sh"
-    else
-        touch "${filename}.sh"
-        chmod +x "${filename}.sh"
-        echo "#!/bin/sh" > "${filename}.sh"
-        "${EDITOR}" "${filename}.sh"
-    fi
-}
+value=${input%?}
+unit=${input: -1}
 
-shell "$1"
+if ! [[ "${value}" =~ ^[0-9]+$ ]]
+then
+    printf "%s\n" "value must be a positive number." >&2
+    exit 1
+fi
 
+case "${unit,,}" in
+    "s") total=${value} ;;
+    "m") total=$((value * 60)) ;;
+    "h") total=$((value * 3600)) ;;
+    *) printf "%s\n" "unit must be s, m, or h." >&2; exit 1 ;;
+esac
+
+while [[ "${total}" -gt 0 ]]
+do
+    printf "\r%02d:%02d:%02d" \
+        $((total / 3600)) \
+        $(((total % 3600) / 60)) \
+        $((total % 60))
+    sleep 1
+    total=$((total - 1))
+done
+
+printf "\r%02d:%02d:%02d\n" 0 0 0
+printf "%s\n" "finish!"

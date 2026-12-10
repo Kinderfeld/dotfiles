@@ -1,7 +1,5 @@
 #!/bin/sh
 #
-# Launches Tor Browser if installed in user's Downloads.
-#
 # Copyright 2026 Kinderfeld
 #
 # Redistribution and use in source and binary forms, with or without
@@ -27,6 +25,12 @@
 # POSSIBILITY OF SUCH DAMAGE.
 #
 
-cd /home/"${USER}"/Downloads/tor-browser || return
-/home/"${USER}"/Downloads/tor-browser/start-tor-browser.desktop
+cd "${HOME}"/Downloads/tor-browser || return
+
+if [ -n "$1" ]
+then
+    "${HOME}"/Downloads/tor-browser/start-tor-browser.desktop "$1"
+else
+    "${HOME}"/Downloads/tor-browser/start-tor-browser.desktop 
+fi
 

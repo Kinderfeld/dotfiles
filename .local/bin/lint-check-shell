@@ -27,7 +27,7 @@
 
 if ! morpheus --has shellcheck
 then
-    printf "is shellcheck installed?\n" >&2
+    printf "%s\n" "is shellcheck installed?" >&2
     exit 1
 fi
 

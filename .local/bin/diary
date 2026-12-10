@@ -1,18 +1,20 @@
 #!/bin/sh
 #
+# Creates diary notes.
+#
 # Copyright 2026 Kinderfeld
 #
 # Redistribution and use in source and binary forms, with or without
 # modification, are permitted provided that the following conditions are met:
 #
 # 1. Redistributions of source code must retain the above copyright notice,
-# this list of conditions and the following disclaimer.
+#    this list of conditions and the following disclaimer.
 #
 # 2. Redistributions in binary form must reproduce the above copyright notice,
-# this list of conditions and the following disclaimer in the documentation
-# and/or other materials provided with the distribution.
+#    this list of conditions and the following disclaimer in the documentation
+#    and/or other materials provided with the distribution.
 #
-# THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS “AS IS”
+# THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
 # AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
 # IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
 # ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE
@@ -29,66 +31,122 @@ diary_path="${HOME}/Documents/Diary"
 
 new_note()
 {
-    uniq_note_num="$1"
+    uniq_note_num=$1
 
     if [ -z "${uniq_note_num}" ]
     then
-        printf "[!] cant create new note: " >&2
-        printf "unique note number is not specified.\n" >&2
-        exit 1
+        printf "%s\n" "[!] cannot create note: ID is not specified." >&2
+        return 1
     fi
 
-    if [ -n "${EDITOR}" ]
+    case "${uniq_note_num}" in
+        *[!abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-]*)
+            printf "%s\n" "[!] invalid note ID." >&2
+            return 1
+            ;;
+        *)
+            ;;
+    esac
+
+    if [ -z "${EDITOR:-}" ]
     then
-        date > "${diary_path}/${uniq_note_num}.txt"
-        "${EDITOR}" "${diary_path}/${uniq_note_num}.txt"
-        exit 0
+        printf "%s\n" "[!] cannot create note: EDITOR is not set." >&2
+        return 1
+    fi
+
+    if [ ! -d "${diary_path}" ]
+    then
+        printf "%s\n" "[!] diary directory does not exist." >&2
+        return 1
+    fi
+
+    note_file="${diary_path}/${uniq_note_num}.txt"
+
+    if ( set -C; : > "${note_file}" ) 2>/dev/null
+    then
+        :
     else
-        printf "[!] cant open file: editor not found.\n" >&2
-        printf "    your new note is at " >&2
-        printf "'%s/%s.txt'." "${diary_path}" "${uniq_note_num}" >&2
-        exit 1
+        printf "[!] cannot create note: %s already exists.\n" "${note_file}" >&2
+        return 1
+    fi
+
+    if ! date >> "${note_file}"
+    then
+        printf "%s\n" "[!] failed to write the date." >&2
+        return 1
+    fi
+
+    if "${EDITOR}" "${note_file}"
+    then
+        return 0
+    else
+        printf "[!] editor exited unsuccessfully; note remains at %s\n" \
+            "${note_file}" >&2
+        return 1
     fi
 }
 
 list_notes()
 {
-    printf "[*] notes:\n"
-    ls "${diary_path}" | column
-    exit 0
+    if [ ! -d "${diary_path}" ]
+    then
+        printf "%s\n" "[!] diary directory does not exist." >&2
+        return 1
+    fi
+
+    printf "%s\n" "[*] notes:"
+
+    found="false"
+    for note_file in "${diary_path}"/*.txt
+    do
+        [ -f "${note_file}" ] || continue
+        printf "%s\n" "${note_file##*/}"
+        found="true"
+    done
+
+    if [ "${found}" = false ]
+    then
+        printf "%s\n" "(no notes)"
+    fi
+
+    return 0
 }
 
 print_help()
 {
-    printf "=== diary ===\n" >&2
-    printf "available commands:\n" >&2
-    printf "    new <id> - create a new note with id.\n" >&2
-    printf "    list     - list all diary notes.\n" >&2
-    exit 2
+    printf "%s\n" \
+        "=== diary ===" \
+        "available commands:" \
+        "    new <id> - create a new note with ID." \
+        "    list     - list all diary notes."
 }
 
-option="$1"
+case "$1" in
+    "new")
+        if [ "$#" -ne 2 ]
+        then
+            print_help >&2
+            exit 2
+        fi
 
-if [ "${option}" = "new" ]
-then
-    if [ "$#" -eq "2" ]
-    then
         new_note "$2"
-    else
-        print_help
-    fi
-elif [ "${option}" = "list" ]
-then
-    if [ "$#" -eq "1" ]
-    then
+        exit "$?"
+        ;;
+
+    "list")
+        if [ "$#" -ne 1 ]
+        then
+            print_help >&2
+            exit 2
+        fi
+
         list_notes
-    else
-        print_help
-    fi
-elif [ "${option}" != "new" ] && [ "${option}" != "list" ]
-then
-    print_help
-else
-    print_help
-fi
+        exit "$?"
+        ;;
+
+    *)
+        print_help >&2
+        exit 2
+        ;;
+esac
 

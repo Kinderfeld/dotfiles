@@ -25,6 +25,24 @@
 # POSSIBILITY OF SUCH DAMAGE.
 #
 
+if ! morpheus --has pipewire
+then
+    printf "%s\n" "is pipewire installed?" >&2
+    exit 1
+fi
+
+if ! morpheus --has wireplumber
+then
+    printf "%s\n" "is pipewire installed?" >&2
+    exit 1
+fi
+
+if ! morpheus --has pipewire-pulse
+then
+    printf "%s\n" "is pipewire installed?" >&2
+    exit 1
+fi
+
 pgrep pipewire >/dev/null || pipewire &
 pgrep wireplumber >/dev/null || wireplumber &
 pgrep pipewire-pulse >/dev/null || pipewire-pulse &

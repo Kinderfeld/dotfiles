@@ -25,21 +25,24 @@
 # POSSIBILITY OF SUCH DAMAGE.
 #
 
-if ! morpheus --has shellcheck
-then
-    printf "is shellcheck installed?\n"
-    exit 1
-fi
+apt-get update
+apt-get install -y ca-certificates curl
 
-specified_shell="$1"
-target_src_code="$2"
+install -m 0755 -d /usr/share/keyrings
+curl \
+    -fsSL https://mrchicken.nexussfan.cz/publickey.asc | \
+    gpg --dearmor | \
+    tee /usr/share/keyrings/NexusSfan.pgp > /dev/null
 
-shellcheck \
-    --check-sourced \
-    --color=always \
-    --extended-analysis=true \
-    --norc \
-    --enable=all \
-    --shell="${specified_shell}" \
-    "${target_src_code}"
+cat << EOF | tee /etc/apt/sources.list.d/xlibre-debian.sources
+Types: deb
+URIs: https://xlibre-debian.github.io/devuan/
+Suites: main
+Components: stable
+Architectures: amd64 arm64
+Signed-By: /usr/share/keyrings/NexusSfan.pgp
+EOF
+
+apt-get update
+apt-get install -y xlibre xlibre-archive-keyring
 

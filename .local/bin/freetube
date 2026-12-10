@@ -1,5 +1,7 @@
 #!/bin/sh
 #
+# Launches FreeTube (flatpak ver.)
+#
 # Copyright 2026 Kinderfeld
 #
 # Redistribution and use in source and binary forms, with or without
@@ -25,18 +27,16 @@
 # POSSIBILITY OF SUCH DAMAGE.
 #
 
-if ! morpheus --has mypy
+if ! morpheus --has flatpak
 then
-    printf "is mypy installed?\n"
+    printf "%s\n" "is flatpak installed?" >&2
     exit 1
 fi
 
-target_src_code="$1"
-
-mypy \
-    --extra-checks \
-    --strict \
-    --show-column-numbers \
-    --pretty \
-    "${target_src_code}"
+if [ "$1" = "--install" ]
+then
+    flatpak install io.freetubeapp.FreeTube
+else
+    flatpak run io.freetubeapp.FreeTube & 
+fi
 

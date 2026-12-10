@@ -29,27 +29,27 @@ __available_pkgs__="nano vim git htop bash dash doas"
 
 print_available()
 {
-
+    printf ""
 }
 
 install_makedeps()
 {
-
+    printf ""
 }
 
 get_sources()
 {
-
+    printf ""
 }
 
 compile_sources()
 {
-
+    printf ""
 }
 
 main()
 {
-
+    printf ""
 }
 
 main
